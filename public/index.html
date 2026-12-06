@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifeLink – Find blood donors fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+:root{--red:#b3122b;--red-d:#8c0e21;--ink:#161a22;--mut:#5c6472;--bg:#f5f6f8;--card:#fff;--bd:#e3e6ec;--ok:#0f766e;--okbg:#d9f2ee;--warn:#b45309;--warnbg:#fdecc8;--critbg:#fde3e6}
+@media(prefers-color-scheme:dark){:root{--red:#ff5a6e;--red-d:#e63e54;--ink:#eef0f4;--mut:#a3abb8;--bg:#0f1218;--card:#1a1f29;--bd:#2c3340;--ok:#4fd1c0;--okbg:#12332f;--warn:#f5b45a;--warnbg:#3a2c10;--critbg:#3b1219}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 'Source Sans 3',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque','Source Sans 3',sans-serif;margin:0;letter-spacing:-.02em}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.bar{max-width:1000px;margin:auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:1.4rem;font-weight:800;display:flex;align-items:center;gap:8px}
+.drop{width:22px;height:22px;background:var(--red);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+main{max-width:1000px;margin:auto;padding:24px 20px 60px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center;padding:24px 0}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;font-weight:800}
+.hero p{color:var(--mut);max-width:46ch;font-size:1.1rem}
+.nums{display:flex;gap:28px;margin-top:22px}
+.nums b{display:block;font:800 2rem 'Bricolage Grotesque',sans-serif;color:var(--red)}.nums span{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:600 1rem 'Source Sans 3',sans-serif;padding:11px 18px;border:0;border-radius:8px;background:var(--red);color:#fff;cursor:pointer;margin-top:14px}
+button:hover{background:var(--red-d)}button:disabled{opacity:.6;cursor:wait}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--bd);margin-left:6px}button.ghost:hover{background:var(--bg)}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px;margin-bottom:6px}
+.tabs button{flex:1;margin:0;background:transparent;color:var(--mut)}.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.err{color:var(--red);min-height:1.4em;margin:10px 0 0;font-weight:600}
+.sec{display:flex;justify-content:space-between;align-items:end;margin:30px 0 12px;gap:12px;flex-wrap:wrap}
+.sec h2{font-size:1.5rem}
+.req{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;margin-bottom:12px;border-left:6px solid var(--bd)}
+.req.urgent{border-left-color:var(--warn)}.req.critical{border-left-color:var(--red);background:linear-gradient(90deg,var(--critbg),var(--card) 40%)}
+.bg{width:56px;height:56px;border-radius:50% 50% 50% 8px;background:var(--red);color:#fff;display:grid;place-items:center;font:800 1.2rem 'Bricolage Grotesque',sans-serif}
+.meta{color:var(--mut);font-size:.95rem}.meta b{color:var(--ink)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:600;background:var(--bg);margin-right:6px}
+.pill.urgent{background:var(--warnbg);color:var(--warn)}.pill.critical{background:var(--critbg);color:var(--red)}.pill.ok{background:var(--okbg);color:var(--ok)}
+.empty{text-align:center;color:var(--mut);padding:30px}
+.match{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--bd);gap:10px}
+.msg{background:var(--bg);border-radius:8px;padding:12px;margin:12px 0;font-style:italic}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:600}.toggle input{width:auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;z-index:9}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.req{grid-template-columns:56px 1fr}.req>div:last-child{grid-column:1/-1}.row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+const GROUPS=['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+let token=sessionStorage.getItem('t')||'';
+const api=async(p,m='GET',b)=>{
+  const r=await fetch('/api'+p,{method:m,headers:{'content-type':'application/json',Authorization:'Bearer '+token},body:b?JSON.stringify(b):undefined});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||'Something went wrong');return d;};
+const Field=({l,children})=><div><label>{l}</label>{children}</div>;
+const Pill=({u})=><span className={'pill '+u}>{u}</span>;
+
+function CityPicker({onChange}){
+  const [loc,setLoc]=useState({cities:[],areas:{}});const [city,setCity]=useState('');const [area,setArea]=useState('');
+  useEffect(()=>{api('/locations').then(setLoc).catch(()=>{})},[]);
+  const areas=loc.areas[city]||[];
+  const pick=(c,a)=>{setCity(c);setArea(a);onChange({city:c,area:a})};
+  return <><Field l="City"><select value={city} onChange={e=>pick(e.target.value,'')}><option value="">Select city</option>{loc.cities.map(c=><option key={c}>{c}</option>)}</select></Field>
+    <Field l="Area"><select value={area} disabled={!areas.length} onChange={e=>pick(city,e.target.value)}><option value="">{areas.length?'Whole city':'No areas listed'}</option>{areas.map(a=><option key={a}>{a}</option>)}</select></Field></>;}
+
+function Auth({onDone}){
+  const [mode,setMode]=useState('login');const [f,setF]=useState({role:'donor',bloodGroup:'O+'});const [err,setErr]=useState('');const [busy,setBusy]=useState(false);const [note,setNote]=useState(new URLSearchParams(location.search).get('verified')?'Email verified. You can log in now.':'');
+  const set=k=>e=>setF({...f,[k]:e.target.value});const reg=mode==='register';
+  const go=async()=>{
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((f.email||'').trim())){setErr('Enter a valid email address');return;}
+    setBusy(true);setErr('');setNote('');
+    try{const d=await api(reg?'/register':'/login','POST',f);
+      if(d.token){token=d.token;sessionStorage.setItem('t',token);sessionStorage.setItem('u',JSON.stringify(d));onDone(d);}
+      else{setMode('login');setNote(d.message);}
+    }catch(e){setErr(e.message)}setBusy(false)};
+  const resend=async()=>{try{setNote((await api('/resend-verification','POST',{email:f.email})).message);setErr('')}catch(e){setErr(e.message)}};
+  return <div className="card">
+    <div className="tabs" role="tablist"><button className={!reg?'on':''} onClick={()=>setMode('login')}>Log in</button><button className={reg?'on':''} onClick={()=>setMode('register')}>Create account</button></div>
+    {reg&&<>
+      <Field l="I am a"><select value={f.role} onChange={set('role')}><option value="donor">Donor</option><option value="hospital">Hospital or blood bank</option></select></Field>
+      <Field l={f.role==='donor'?'Full name':'Hospital name'}><input onChange={set('name')}/></Field>
+      <div className="row"><CityPicker onChange={v=>setF(p=>({...p,...v}))}/></div><Field l="Phone"><input onChange={set('phone')}/></Field>
+      {f.role==='donor'&&<Field l="Blood group"><select value={f.bloodGroup} onChange={set('bloodGroup')}>{GROUPS.map(g=><option key={g}>{g}</option>)}</select></Field>}</>}
+    <Field l="Email"><input type="email" onChange={set('email')}/></Field>
+    <Field l="Password (8+ characters)"><input type="password" onChange={set('password')} onKeyDown={e=>e.key==='Enter'&&go()}/></Field>
+    {note&&<p className="meta" role="status" style={{color:'var(--ok)',fontWeight:600}}>{note}</p>}
+    <p className="err" role="alert">{err}</p>
+    {err.includes('verify')&&<button type="button" className="ghost" style={{margin:'0 0 8px'}} onClick={resend}>Send a new verification link</button>}
+    <button disabled={busy} onClick={go} style={{width:'100%',marginTop:4}}>{busy?'Please wait…':reg?'Create account':'Log in'}</button></div>;}
+
+function Chat(){
+  const [m,setM]=useState('');const [a,setA]=useState('');const [busy,setBusy]=useState(false);
+  const ask=async()=>{if(!m.trim())return;setBusy(true);try{setA((await api('/ai/chat','POST',{message:m})).reply)}catch(e){setA(e.message)}setBusy(false)};
+  return <><div className="sec"><h2>Ask about donating</h2></div><div className="card">
+    <div style={{display:'flex',gap:8}}><input placeholder="Can I donate if I had a fever last week?" value={m} onChange={e=>setM(e.target.value)} onKeyDown={e=>e.key==='Enter'&&ask()}/>
+    <button style={{marginTop:0}} disabled={busy} onClick={ask}>{busy?'Thinking…':'Ask'}</button></div>
+    {a&&<div className="msg" style={{fontStyle:'normal'}}>{a}</div>}</div></>;}
+
+function Donor({toast}){
+  const [reqs,setReqs]=useState([]);const [me,setMe]=useState({});const [city,setCity]=useState('');
+  const load=async(c=city)=>{setMe(await api('/me'));setReqs(await api('/requests'+(c?'?from='+encodeURIComponent(c):'')))};
+  useEffect(()=>{load()},[]);
+  const upd=async p=>setMe(await api('/me','PATCH',{...me,...p}));
+  return <>
+    <div className="card" style={{display:'flex',gap:18,alignItems:'center',flexWrap:'wrap'}}>
+      <div className="bg">{me.bloodGroup}</div>
+      <div style={{flex:1,minWidth:200}}><h2 style={{fontSize:'1.3rem'}}>{me.name}</h2><div className="meta">City: {me.city} · Area: {me.area||'not set'}</div></div>
+      <label className="toggle"><input type="checkbox" checked={!!me.available} onChange={e=>upd({available:e.target.checked})}/>Available to donate</label>
+      <div><label style={{margin:0}}>Last donation</label><input type="date" value={me.lastDonation?.slice(0,10)||''} onChange={e=>upd({lastDonation:e.target.value})}/><div className="meta">You can donate again after 90 days.</div></div>
+    </div>
+    <div className="sec"><h2>Requests near you</h2>
+      <div style={{display:'flex',gap:8}}><input list="cities" style={{width:180}} placeholder="Sort from city" value={city} onChange={e=>setCity(e.target.value)}/><button style={{marginTop:0}} onClick={()=>load()}>Search</button></div></div>
+    {!reqs.length&&<div className="card empty">No open requests{city?' in '+city:''} right now. Check back soon.</div>}
+    {reqs.map(r=><div key={r._id} className={'card req '+r.urgency}>
+      <div className="bg">{r.bloodGroup}</div>
+      <div><b>{r.units} unit{r.units>1?'s':''} needed</b><div className="meta"><Pill u={r.urgency}/><span className="pill">City: {r.city}</span><span className="pill">Area: {r.area||'whole city'}</span>{r.distanceKm!=null&&<span className="pill ok">{r.distanceKm===0?'same area':'~'+r.distanceKm+' km away'}</span>}{r.hospital?.name} · {r.hospital?.phone||'no phone listed'}</div></div>
+      <div><button style={{marginTop:0}} onClick={async()=>{await api(`/requests/${r._id}/respond`,'POST');toast('Thank you! The hospital can now see you volunteered.')}}>I can donate</button></div></div>)}
+    <Chat/><History/></>;}
+
+function Hospital({toast}){
+  const [reqs,setReqs]=useState([]);const [f,setF]=useState({bloodGroup:'A+',units:1,urgency:'normal'});const [out,setOut]=useState({});const [busy,setBusy]=useState('');
+  const load=async()=>setReqs(await api('/requests'));useEffect(()=>{load()},[]);
+  const set=k=>e=>setF({...f,[k]:e.target.value});
+  const find=async id=>{setBusy(id);try{const donors=await api(`/requests/${id}/matches`);const msg=(await api('/ai/outreach','POST',{requestId:id})).reply;setOut({...out,[id]:{donors,msg}})}catch(e){toast(e.message)}setBusy('')};
+  return <>
+    <div className="sec"><h2>Post a blood request</h2></div>
+    <div className="card"><div className="row">
+      <Field l="Blood group needed"><select onChange={set('bloodGroup')}>{GROUPS.map(g=><option key={g}>{g}</option>)}</select></Field>
+      <Field l="Units"><input type="number" min="1" max="20" defaultValue="1" onChange={set('units')}/></Field>
+      <CityPicker onChange={v=>setF(p=>({...p,...v}))}/>
+      <Field l="Urgency"><select onChange={set('urgency')}><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="critical">Critical</option></select></Field></div>
+      <Field l="Note (do not include patient names)"><input onChange={set('patientNote')}/></Field>
+      <button onClick={async()=>{try{await api('/requests','POST',f);toast('Request posted');load()}catch(e){toast(e.message)}}}>Post request</button></div>
+    <div className="sec"><h2>Your requests</h2></div>
+    {!reqs.length&&<div className="card empty">You haven't posted a request yet. Fill in the form above to find donors.</div>}
+    {reqs.map(r=><div key={r._id} className={'card '+r.urgency} style={{marginBottom:12,borderLeft:'6px solid '+(r.urgency==='critical'?'var(--red)':r.urgency==='urgent'?'var(--warn)':'var(--bd)')}}>
+      <div style={{display:'flex',gap:16,alignItems:'center'}}><div className="bg">{r.bloodGroup}</div>
+        <div style={{flex:1}}><b>{r.units} unit{r.units>1?'s':''} needed</b>
+          <div className="meta"><Pill u={r.urgency}/><span className="pill">City: {r.city}</span><span className="pill">Area: {r.area||'whole city'}</span><span className={'pill '+(r.status==='fulfilled'?'ok':'')}>{r.status}</span>{r.responders.length} donor{r.responders.length===1?'':'s'} volunteered</div></div></div>
+      <div><button disabled={busy===r._id} onClick={()=>find(r._id)}>{busy===r._id?'Searching…':'Find matching donors'}</button>
+        <button className="ghost" onClick={async()=>{await api('/requests/'+r._id,'PATCH',{status:'fulfilled'});load()}}>Mark fulfilled</button>
+        <button className="ghost" onClick={async()=>{await api('/requests/'+r._id,'DELETE');load()}}>Delete</button>
+        <button className="ghost" onClick={async()=>{try{const d=await api(`/requests/${r._id}/notify`,'POST',{});toast(`Notified ${d.notified} donor(s) · ${d.mode}`)}catch(e){toast(e.message)}}}>Notify donors</button></div>
+      {out[r._id]&&<><div className="msg">{out[r._id].msg}</div>
+        {out[r._id].donors.length?out[r._id].donors.map(d=><div className="match" key={d._id}><span><b>{d.name}</b> <span className="pill">{d.bloodGroup}</span></span><span className="meta">{d.city}{d.area?' / '+d.area:''} · {d.distanceKm===0?'same area':'~'+d.distanceKm+' km'} · {d.phone||'no phone'}
+<button className="ghost" style={{margin:'0 0 0 8px'}} onClick={async()=>{try{await api(`/requests/${r._id}/confirm-donation`,'POST',{donorId:d._id});toast('Donation recorded');load()}catch(e){toast(e.message)}}}>Confirm donation</button></span></div>)
+          :<div className="meta">No eligible donors in this city yet.</div>}</>}</div>)}</>;}
+
+function Admin({toast}){
+  const [hs,setHs]=useState([]);
+  const load=async()=>setHs(await api('/admin/hospitals'));useEffect(()=>{load()},[]);
+  const set=async(id,approved)=>{await api(`/admin/hospitals/${id}/approve`,'POST',{approved});toast(approved?'Approved':'Access removed');load()};
+  return <><div className="sec"><h2>Hospital approvals</h2></div>
+    {!hs.length&&<div className="card empty">No hospitals registered yet.</div>}
+    {hs.map(h=><div className="card" key={h._id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap'}}>
+      <div><b>{h.name}</b><div className="meta">{h.email} · {h.city} · {h.phone||'no phone'}</div></div>
+      <div><span className={'pill '+(h.approved?'ok':'urgent')}>{h.approved?'approved':'pending'}</span>
+      <button style={{marginTop:0}} onClick={()=>set(h._id,!h.approved)}>{h.approved?'Revoke':'Approve'}</button></div></div>)}</>;}
+
+function History(){
+  const [l,setL]=useState([]);useEffect(()=>{api('/my-donations').then(setL).catch(()=>{})},[]);
+  return <><div className="sec"><h2>My donation history</h2></div>
+    {!l.length&&<div className="card empty">No confirmed donations yet.</div>}
+    {l.map(d=><div className="card" key={d._id}><b>{new Date(d.date).toLocaleDateString()}</b> · {d.hospital?.name}
+      <div className="meta">Next eligible: {new Date(new Date(d.date).getTime()+90*864e5).toLocaleDateString()}</div></div>)}</>;}
+
+function App(){
+  const [u,setU]=useState(JSON.parse(sessionStorage.getItem('u')||'null'));const [s,setS]=useState({});const [t,setT]=useState('');const [cities,setCities]=useState([]);
+  const toast=m=>{setT(m);setTimeout(()=>setT(''),3000)};
+  useEffect(()=>{api('/stats').then(setS).catch(()=>{})},[u]);
+  useEffect(()=>{api('/cities').then(setCities).catch(()=>{})},[]);
+  return <><datalist id="cities">{cities.map(c=><option key={c} value={c}/>)}</datalist><header><div className="bar"><div className="brand"><span className="drop"/>LifeLink</div>
+    {u&&<div>{u.name} <span className="pill">{u.role}</span><button className="ghost" style={{margin:'0 6px 0 0'}} onClick={async()=>{
+    const pw=prompt('Type your password to permanently delete your account:');
+    if(!pw)return;
+    try{await api('/me','DELETE',{password:pw});sessionStorage.clear();token='';setU(null);toast('Account deleted')}catch(e){toast(e.message)}
+  }}>Delete account</button><button className="ghost" style={{margin:0}} onClick={()=>{sessionStorage.clear();token='';setU(null)}}>Log out</button></div>}</div></header>
+  <main>
+    {!u?<div className="hero"><div><h1>Find the right blood donor, fast.</h1>
+      <p>Hospitals post what they need. LifeLink shows compatible donors in the same area who are ready to give. Supports SDG 3, good health and well-being.</p>
+      <div className="nums"><div><b>{s.donors??0}</b><span>donors registered</span></div><div><b>{s.open??0}</b><span>open requests</span></div><div><b>{s.fulfilled??0}</b><span>fulfilled</span></div></div></div>
+      <Auth onDone={setU}/></div>
+    :u.role==='admin'?<Admin toast={toast}/>:u.role==='hospital'?<Hospital toast={toast}/>:<Donor toast={toast}/>}
+  </main>{t&&<div className="toast" role="status">{t}</div>}</>;}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

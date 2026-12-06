@@ -1,0 +1,474 @@
+{
+ "info": {
+  "name": "LifeLink API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:3000"
+  },
+  {
+   "key": "hospitalToken",
+   "value": ""
+  },
+  {
+   "key": "donorToken",
+   "value": ""
+  },
+  {
+   "key": "requestId",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "1 Health check",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/health",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "health"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 200\",()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "2 Register hospital",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/register",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "register"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"City Hospital\", \"email\": \"hospital.test@lifelink.dev\", \"password\": \"password123\", \"role\": \"hospital\", \"city\": \"bengaluru\", \"phone\": \"9000000001\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"created or already exists\",()=>pm.expect([200,400]).to.include(pm.response.code));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "3 Login hospital",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/login",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "login"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"hospital.test@lifelink.dev\", \"password\": \"password123\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 200\",()=>pm.response.to.have.status(200));",
+       "pm.collectionVariables.set(\"hospitalToken\",pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "4 Create request (O+, 2 units)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{hospitalToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/requests",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "requests"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bloodGroup\": \"O+\", \"units\": 2, \"city\": \"bengaluru\", \"urgency\": \"urgent\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 200\",()=>pm.response.to.have.status(200));",
+       "pm.collectionVariables.set(\"requestId\",pm.response.json()._id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "5 Register donor (Mysuru)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/register",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "register"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Test Donor\", \"email\": \"donor.test@lifelink.dev\", \"password\": \"password123\", \"role\": \"donor\", \"bloodGroup\": \"O+\", \"city\": \"mysuru\", \"phone\": \"9000000002\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"created or already exists\",()=>pm.expect([200,400]).to.include(pm.response.code));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "6 Login donor",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/login",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "login"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"email\": \"donor.test@lifelink.dev\", \"password\": \"password123\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 200\",()=>pm.response.to.have.status(200));",
+       "pm.collectionVariables.set(\"donorToken\",pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "7 Donor lists requests, nearest first",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{donorToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/requests?from=mysuru",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "requests?from=mysuru"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 200\",()=>pm.response.to.have.status(200));",
+       "const l=pm.response.json();pm.test(\"sorted by distance\",()=>{for(let i=1;i<l.length;i++)pm.expect(l[i].distanceKm).to.be.at.least(l[i-1].distanceKm)});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "8 Donor volunteers",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{donorToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/requests/{{requestId}}/respond",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "requests",
+      "{{requestId}}",
+      "respond"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 200\",()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "9 Hospital matches within 200 km",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{hospitalToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/requests/{{requestId}}/matches?radius=200",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "requests",
+      "{{requestId}}",
+      "matches?radius=200"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 200\",()=>pm.response.to.have.status(200));",
+       "pm.test(\"has distanceKm\",()=>{const l=pm.response.json();if(l.length)pm.expect(l[0]).to.have.property(\"distanceKm\")});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "10 Donor cannot post request (403)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{donorToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/requests",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "requests"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"bloodGroup\": \"A+\", \"units\": 1, \"city\": \"mysuru\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 403\",()=>pm.response.to.have.status(403));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "11 No token is rejected (401)",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/requests",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "requests"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 401\",()=>pm.response.to.have.status(401));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "12 Stats",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/stats",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "stats"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test(\"status 200\",()=>pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
