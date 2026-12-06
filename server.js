@@ -152,32 +152,24 @@ const SYSTEM = `You are LifeLink Assistant for a blood donation platform in Indi
 eligibility, preparation and recovery in simple language. Give general educational info only, never a diagnosis;
 for medical doubts tell users to consult the blood bank doctor. Keep answers under 120 words.`;
 
+const { ask } = require('./ai'); // Gemini or Claude, chosen in .env
+
 app.post('/api/ai/chat', auth(), wrap(async (req, res) => {
   const message = String(req.body.message || '').slice(0, 500);
-  if (!process.env.ANTHROPIC_API_KEY) return res.json({ reply: 'AI is not configured (set ANTHROPIC_API_KEY).' });
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-haiku-5-5', max_tokens: 400, system: SYSTEM, messages: [{ role: 'user', content: message }] }),
-  });
-  const data = await r.json();
-  if (!r.ok) { console.error('Claude API error:', r.status, data.error?.message); return res.json({ reply: `AI error (${r.status}): ${data.error?.message || 'check your API key and credit'}` }); }
-  res.json({ reply: data.content?.[0]?.text || 'Sorry, the assistant is unavailable.' });
+  try {
+    const reply = await ask({ system: SYSTEM, prompt: message, maxTokens: 400 });
+    res.json({ reply: reply === null ? 'AI is not configured (set GEMINI_API_KEY or ANTHROPIC_API_KEY in .env).' : reply || 'The assistant gave an empty answer. Please try again.' });
+  } catch (e) { console.error('AI error:', e.message); res.json({ reply: 'AI error: ' + e.message }); }
 }));
 
 app.post('/api/ai/outreach', auth('hospital'), wrap(async (req, res) => {
   const r0 = await Request.findOne({ _id: req.body.requestId, hospital: req.user.id }).populate('hospital', 'name');
   if (!r0) throw new Error('Not found');
-  const prompt = `Write a short, polite WhatsApp/SMS message (max 50 words) from ${r0.hospital.name} asking ${r0.bloodGroup}-compatible donors in ${r0.city} to donate ${r0.units} unit(s). Urgency: ${r0.urgency}. Do not include patient identity.`;
-  if (!process.env.ANTHROPIC_API_KEY) return res.json({ reply: `Urgent: ${r0.hospital.name} needs ${r0.units} unit(s) of ${r0.bloodGroup} blood in ${r0.city}. Please reply if you can donate.` });
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: process.env.AI_MODEL || 'claude-haiku-5-5', max_tokens: 200, messages: [{ role: 'user', content: prompt }] }),
-  });
-  const data = await r.json();
-  if (!r.ok) console.error('Claude API error:', r.status, data.error?.message);
-  res.json({ reply: data.content?.[0]?.text || `Urgent: ${r0.hospital.name} needs ${r0.units} unit(s) of ${r0.bloodGroup} blood in ${r0.city}. Please reply if you can donate.` });
+  const place = [r0.area, r0.city].filter(Boolean).join(', ');
+  const fallback = `Urgent: ${r0.hospital.name} needs ${r0.units} unit(s) of ${r0.bloodGroup} blood in ${place}. Please reply if you can donate.`;
+  const prompt = `Write a short, polite WhatsApp/SMS message (max 50 words) from ${r0.hospital.name} asking ${r0.bloodGroup}-compatible donors in ${place} to donate ${r0.units} unit(s). Urgency: ${r0.urgency}. Do not include patient identity.`;
+  try { res.json({ reply: (await ask({ prompt, maxTokens: 200 })) || fallback }); }
+  catch (e) { console.error('AI error:', e.message); res.json({ reply: fallback }); }
 }));
 
 mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/lifelink')
